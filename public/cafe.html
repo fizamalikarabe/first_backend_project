@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cafes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .cafe-info {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        .cafe-info img {
+            max-width: 100%;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        .map-container {
+            height: 300px;
+            margin-bottom: 10px;
+        }
+        .map {
+            height: 100%;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .home-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .home-link a {
+            text-decoration: none;
+            color: blue;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Cafe Details</h1>
+        <div class="cafe-info">
+            <img id="cafe-image" src="" alt="Cafe Image">
+            <div id="map" class="map-container"></div>
+            <div id="location"></div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        // Retrieve cafe data from query parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const cafeName = urlParams.get('name');
+        const imagePath = urlParams.get('image');
+        const latitude = urlParams.get('latitude');
+        const longitude = urlParams.get('longitude');
+    
+        // Set cafe name as page title
+        document.title = cafeName;
+    
+        // Check if imagePath is null or empty
+        if (imagePath) {
+            // Set cafe image if imagePath is not null or empty
+            const cafeImage = document.getElementById('cafe-image');
+            cafeImage.src = `/uploads/${imagePath}`;
+        } else {
+            // Handle the case when imagePath is null or empty
+            console.error('Image path is null or empty');
+        }
+    
+        // Initialize Leaflet map if latitude and longitude are valid
+        if (latitude && longitude) {
+            const map = L.map('map').setView([latitude, longitude], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+    
+            // Add marker for cafe location
+            L.marker([latitude, longitude]).addTo(map)
+                .bindPopup(cafeName)
+                .openPopup();
+    
+            // Display cafe location coordinates
+            const locationDiv = document.getElementById('location');
+            locationDiv.innerHTML = `Location: Latitude ${latitude}, Longitude ${longitude}`;
+        } else {
+            // Handle the case when latitude or longitude is missing
+            console.error('Latitude or longitude is missing');
+        }
+    </script>
+    
+    
+
+    <div class="home-link">
+        <a href="index.html">Go to Home Page</a>
+    </div>
+</body>
+</html>

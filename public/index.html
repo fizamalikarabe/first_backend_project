@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coffee Shop/Restaurant Geolocation + Photo Reviews</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<style>
+    #map {
+        height: 400px;
+        width: 100%;
+    }
+</style>
+</head>
+<body>
+    <h1>Coffee Shop/Restaurant Geolocation + Photo Reviews</h1>
+    <p>Click the button to get your current location:</p>
+    <button onclick="getLocation()">Get Location</button>
+    <div id="map"></div>
+    
+    <form id="uploadForm" enctype="multipart/form-data">
+        <label for="location">Location:</label>
+        <input type="text" id="location" name="location" required>
+        <br><br>
+        <label for="image">Upload Photo:</label>
+        <input type="file" id="image" name="image" accept="image/*" required>
+        <br><br>
+        <input type="hidden" id="latitude" name="latitude">
+        <input type="hidden" id="longitude" name="longitude">
+        <button type="submit">Submit</button>
+    </form>
+    
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        var map = L.map('map').setView([0, 0], 13);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(showPosition, showError);
+            } else {
+                alert("Geolocation is not supported by this browser.");
+            }
+        }
+
+        function showPosition(position) {
+    var latitude = position.coords.latitude;
+    var longitude = position.coords.longitude;
+
+    
+    document.getElementById('latitude').value = latitude;
+    document.getElementById('longitude').value = longitude;
+
+    
+    document.getElementById('location').value = latitude + ', ' + longitude;
+
+    
+    map.setView([latitude, longitude], 13);
+
+    
+    L.marker([latitude, longitude]).addTo(map)
+        .bindPopup('Your Location')
+        .openPopup();
+}
+
+
+        function showError(error) {
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    alert("User denied the request for Geolocation.");
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    alert("Location information is unavailable.");
+                    break;
+                case error.TIMEOUT:
+                    alert("The request to get user location timed out.");
+                    break;
+                case error.UNKNOWN_ERROR:
+                    alert("An unknown error occurred.");
+                    break;
+            }
+        }
+
+       
+        document.getElementById('uploadForm').addEventListener('submit', function(event) {
+            event.preventDefault(); 
+
+            var form = event.target; 
+            var formData = new FormData(form); 
+
+            
+            fetch('http://localhost:3000/api/cafe', { 
+                method: 'POST',
+                body: formData
+            })
+
+            .then(response => response.json())
+            .then(data => {
+                console.log('Response from server:', data);
+                alert('Cafe data submitted successfully!');
+                form.reset(); 
+            })
+            .catch(error => {
+                console.error('Error submitting cafe data:', error);
+                alert('Failed to submit cafe data. Please try again later.');
+            });
+        });
+    </script>
+
+<br><br>
+<a href="cafe.html" style="text-decoration: none; color: #333; font-weight: bold;">View Cafes</a>
+
+</body>
+</html>
